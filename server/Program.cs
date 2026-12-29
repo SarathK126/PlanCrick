@@ -6,7 +6,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Railway and Render provide DATABASE_URL. Local development uses appsettings.json.
+// Online, DATABASE_URL holds the connection string. Local development uses appsettings.json.
 var databaseUrl = builder.Configuration["DATABASE_URL"];
 var connection = string.IsNullOrWhiteSpace(databaseUrl)
     ? builder.Configuration.GetConnectionString("DefaultConnection")
