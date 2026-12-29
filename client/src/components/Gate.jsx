@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import useStore from '../store/useStore'
 
 /** What people see before the planner: loading, asking for the key, or an error. */
@@ -6,7 +7,7 @@ export default function Gate() {
   return (
     <main className="gate">
       <h1>PlanCrick</h1>
-      {status === 'loading' && <p role="status">Loading your squad and plans…</p>}
+      {status === 'loading' && <Loading />}
       {status === 'error' && <><p role="alert">{error}</p><button className="primary" onClick={load}>Try again</button></>}
       {status === 'locked' && (
         <form onSubmit={(e) => { e.preventDefault(); unlock(new FormData(e.currentTarget).get('key').trim()) }}>
@@ -17,4 +18,14 @@ export default function Gate() {
       )}
     </main>
   )
+}
+
+/** Free hosts put the server to sleep, and waking it takes about a minute. */
+function Loading() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 5000)
+    return () => clearTimeout(timer)
+  }, [])
+  return <p role="status">{slow ? 'Waking up the server. This can take about a minute…' : 'Loading your squad and plans…'}</p>
 }
