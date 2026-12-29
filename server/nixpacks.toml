@@ -1,3 +1,0 @@
-# Using Dockerfile instead of Nixpacks
-# .NET 9 is not yet available in Nixpacks nixpkgs
-# Railway will automatically detect and use Dockerfile
