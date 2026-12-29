@@ -27,3 +27,7 @@ dist/
 .idea/
 *.swp
 *.swo
+
+## Test output
+test-results/
+playwright-report/

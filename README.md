@@ -1,181 +1,72 @@
-# 🏏 PlanCrick - Cricket Strategy & Field Management
+# PlanCrick
 
-A full-stack web application for cricket teams to plan, visualize, and manage fielding strategies with an interactive field map.
+Plan your field for every phase of a cricket match, on a computer or a phone.
 
-![PlanCrick](https://img.shields.io/badge/Status-Production_Ready-success)
-![License](https://img.shields.io/badge/License-MIT-blue)
-![.NET](https://img.shields.io/badge/.NET-9.0-purple)
-![React](https://img.shields.io/badge/React-19-blue)
+## What it does
 
-## ✨ Features
+- **One plan for the whole innings.** Each phase has its own field, for T20, ODI and 8-over matches.
+- **A ground drawn to scale.** Drag a player and PlanCrick names the position. Switch to a left-hander and the field mirrors.
+- **Rule checks as you go.** Fielders outside the circle, behind square on the leg side and on the leg side in total.
+- **Six ready-made fields**, with undo and redo, a bowling note per phase, and a copy-as-text button.
+- **Squads and saved plans**, protected by one access key that your team shares.
 
-- 🎯 **Interactive Field Map** - Drag-and-drop fielding position management using Konva.js
-- 👥 **Player Management** - Create and manage your team roster
-- 📋 **Fielding Plans** - Save and load different fielding strategies
-- 🏆 **Match Scenarios** - Plan for different match phases (Powerplay, Middle, Death)
-- 📱 **Responsive Design** - Works on desktop, tablet, and mobile
-- 🎨 **Modern UI** - Built with Tailwind CSS and Headless UI
+The 8-over phases are a local rule. Change them, or the limits for any format, in `client/src/lib/cricket.js`.
 
-## 🚀 Live Demo
+## Run it on your computer
 
-**Frontend**: [https://plancrick.vercel.app](https://plancrick.vercel.app) *(Your URL here)*  
-**Backend API**: [https://plancrick-backend.railway.app](https://plancrick-backend.railway.app) *(Your URL here)*
+You need Node.js 22, the .NET 9 SDK and PostgreSQL.
 
-## 🛠️ Tech Stack
-
-### Frontend
-- **React 19** - UI framework
-- **Vite** - Build tool
-- **Tailwind CSS** - Styling
-- **Konva.js** - Canvas rendering for field visualization
-- **Zustand** - State management
-- **React Router** - Navigation
-- **Lucide React** - Icons
-
-### Backend
-- **ASP.NET Core 9** - Web API
-- **Entity Framework Core** - ORM
-- **PostgreSQL** - Database
-- **Minimal APIs** - Lightweight API endpoints
-
-## 📦 Getting Started
-
-### Prerequisites
-
-- Node.js 18+ and npm
-- .NET 9 SDK
-- PostgreSQL (or use Docker)
-
-### Local Development
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/PlanCrick.git
-   cd PlanCrick
-   ```
-
-2. **Setup Backend**
+1. Start PostgreSQL and put your password in the connection string in `server/appsettings.json`.
+2. Start the server. It creates the tables itself.
    ```bash
    cd server
-   
-   # Update connection string in appsettings.json
-   # Install dependencies (auto-restore on build)
-   dotnet restore
-   
-   # Run migrations
-   dotnet ef database update
-   
-   # Run the API
    dotnet run
    ```
-   Backend will run on `http://localhost:5017`
-
-3. **Setup Frontend**
+3. In another terminal, start the site, then open http://localhost:5173.
    ```bash
    cd client
-   
-   # Install dependencies
    npm install
-   
-   # Run dev server
    npm run dev
    ```
-   Frontend will run on `http://localhost:5173`
 
-4. **Open your browser**
-   Navigate to `http://localhost:5173`
+No access key is needed in development unless you set `ACCESS_KEY`.
 
-## 🌐 Deployment
+## Put it online
 
-We provide **FREE** deployment options using:
-- **Vercel** (Frontend)
-- **Railway** or **Render** (Backend + PostgreSQL)
+See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-📖 **See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete deployment guide**
+## Tests
 
-### Quick Deploy
+| What | Command |
+| --- | --- |
+| Rules and plan logic | `cd client && npm test` |
+| API, against a running server | `node --test server/tests/api.test.mjs` |
+| Browser, web and phone sizes | `cd client && npm run build && npm run test:e2e` |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/PlanCrick)
+GitHub Actions runs all of these on every pull request, with the production Docker image and a real PostgreSQL database.
 
-## 📂 Project Structure
+## How it is built
 
-```
-PlanCrick/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── config/        # Configuration files
-│   │   ├── store/         # Zustand state management
-│   │   └── App.jsx        # Main application
-│   ├── vercel.json        # Vercel configuration
-│   └── package.json
-│
-├── server/                # ASP.NET Core backend
-│   ├── Data/             # EF Core DbContext
-│   ├── Models/           # Entity models
-│   ├── Program.cs        # API endpoints
-│   ├── railway.json      # Railway configuration
-│   └── Procfile          # Render configuration
-│
-├── DEPLOYMENT.md         # Deployment guide
-└── README.md            # This file
-```
+| Folder | What is in it |
+| --- | --- |
+| `client/src/lib` | Positions, rules, plan changes and API calls, with no React |
+| `client/src/store` | App state (Zustand) |
+| `client/src/components` | The screens (React) |
+| `server/Api` | Player and plan endpoints (ASP.NET Core minimal APIs) |
+| `server/Startup` | Database address, access key and automatic migrations |
 
-## 🔧 Configuration
+## API
 
-### Environment Variables
+Send the key in an `X-Access-Key` header.
 
-**Frontend** (`.env`):
-```bash
-VITE_API_URL=http://localhost:5017  # Backend URL
-```
+| Method | Path |
+| --- | --- |
+| GET, POST | `/api/players` and `/api/plans` |
+| GET, PUT, DELETE | `/api/players/{id}` and `/api/plans/{id}` |
+| GET | `/health` (server is up), `/health/ready` (database is ready too) |
 
-**Backend** (Environment/Railway/Render):
-```bash
-ConnectionStrings__DefaultConnection=<postgres-connection-string>
-CORS_ORIGINS=http://localhost:5173,https://your-app.vercel.app
-ASPNETCORE_ENVIRONMENT=Production
-```
+Deleting a player also takes them out of saved plans.
 
-## 🎯 API Endpoints
+## License
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/players` | Get all players |
-| POST | `/api/players` | Create new player |
-| PUT | `/api/players/{id}` | Update player |
-| DELETE | `/api/players/{id}` | Delete player |
-| GET | `/api/plans` | Get all fielding plans |
-| POST | `/api/plans` | Save fielding plan |
-| GET | `/api/plans/{id}` | Get specific plan |
-| GET | `/health` | Health check |
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Cricket field diagram inspiration from various cricket strategy tools
-- Built with modern web technologies
-- Deployed on free-tier hosting platforms
-
-## 📧 Contact
-
-Your Name - [@yourhandle](https://twitter.com/yourhandle)
-
-Project Link: [https://github.com/yourusername/PlanCrick](https://github.com/yourusername/PlanCrick)
-
----
-
-Made with ❤️ and 🏏 by the PlanCrick Team
+[MIT](LICENSE)

@@ -3,9 +3,9 @@ obj/
 *.user
 *.suo
 .vs/
-Migrations/
 *.db
 *.db-shm
 *.db-wal
 .env
 .env.local
+tests/
